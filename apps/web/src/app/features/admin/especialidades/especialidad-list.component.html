@@ -1,0 +1,108 @@
+<div class="rounded-2xl border border-slate-200 bg-white">
+  <div class="flex flex-col gap-3 border-b border-slate-200 p-4 md:flex-row md:items-center md:justify-between">
+    <h2 class="text-lg font-semibold text-slate-800">Especialidades</h2>
+    <div class="flex flex-col gap-2 sm:flex-row">
+      <input type="search" placeholder="Buscar especialidad…" [value]="q()" (input)="onSearch($event)" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none sm:w-64" />
+      <select [value]="area()" (change)="onArea($event)" class="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none">
+        <option value="">Todas las áreas</option>
+        @for (a of areas; track a.value) {
+          <option [value]="a.value">{{ a.label }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="p-4 md:p-6">
+    @if (error()) {
+      <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{{ error() }}</div>
+    }
+
+    @if (loading()) {
+      <p class="text-sm text-slate-500">Cargando…</p>
+    } @else {
+      <div class="overflow-x-auto rounded-lg border border-slate-200">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-slate-200 bg-slate-50 text-slate-500">
+            <tr>
+              <th class="px-3 py-2.5 font-medium">Logotipo</th>
+              <th class="px-3 py-2.5 font-medium">Código</th>
+              <th class="px-3 py-2.5 font-medium">Especialidad</th>
+              <th class="px-3 py-2.5 font-medium">Área</th>
+              <th class="px-3 py-2.5 font-medium">Clase</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (e of especialidades(); track e.id) {
+              <tr class="cursor-pointer hover:bg-slate-50" (click)="verDetalle(e)">
+                <td class="px-3 py-2.5">
+                  @if (e.logotipoUrl) {
+                    <img [src]="e.logotipoUrl" class="h-9 w-9 rounded-full object-cover" alt="" />
+                  } @else {
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-400"><i class="bi bi-patch"></i></span>
+                  }
+                </td>
+                <td class="px-3 py-2.5 font-mono text-xs text-slate-500">{{ e.codigo }}</td>
+                <td class="px-3 py-2.5 font-medium text-slate-800">{{ e.nombre }}</td>
+                <td class="px-3 py-2.5 text-slate-600">{{ e.areaLabel }}</td>
+                <td class="px-3 py-2.5 text-slate-600">{{ e.claseNombre ?? '—' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="px-3 py-8 text-center text-slate-400">Sin especialidades.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+@if (detalle(); as e) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="cerrarDetalle()">
+    <div class="w-full max-w-lg rounded-2xl bg-white shadow-lg" (click)="$event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-200 p-4">
+        <div>
+          <h3 class="text-base font-semibold text-slate-800">{{ e.codigo }} · {{ e.nombre }}</h3>
+          <p class="text-sm text-slate-500">{{ e.areaLabel }}@if (e.claseNombre) { · {{ e.claseNombre }} }</p>
+        </div>
+        <button type="button" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" (click)="cerrarDetalle()" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="p-4">
+        <div class="mb-4 flex items-center gap-3">
+          @if (e.logotipoUrl) {
+            <img [src]="e.logotipoUrl" class="h-20 w-20 rounded-xl object-cover" alt="Logotipo" />
+          } @else {
+            <span class="flex h-20 w-20 items-center justify-center rounded-xl bg-slate-100 text-3xl text-slate-400"><i class="bi bi-patch"></i></span>
+          }
+          @if (puedeSubir()) {
+            <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
+              <i class="bi bi-upload"></i>Subir logotipo
+              <input type="file" accept="image/*" class="hidden" (change)="onUpload($event, e)" />
+            </label>
+          }
+        </div>
+        @if (puedeSubir()) {
+          <label class="mb-1 block text-xs font-medium text-slate-500">Clase</label>
+          <select [value]="editClaseId()" (change)="onClaseChange($event)" class="mb-4 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none">
+            <option value="">— Sin clase —</option>
+            @for (c of clases(); track c.id) {
+              <option [value]="c.id">{{ c.nombre }}</option>
+            }
+          </select>
+
+          <label class="mb-1 block text-xs font-medium text-slate-500">Requisitos</label>
+          <textarea [value]="editRequisitos()" (input)="onRequisitosInput($event)" rows="12" class="mb-3 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm leading-relaxed focus:border-brand-600 focus:outline-none"></textarea>
+
+          <div class="flex justify-end">
+            <button type="button" (click)="guardar(e)" [disabled]="saving()" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+              {{ saving() ? 'Guardando…' : 'Guardar' }}
+            </button>
+          </div>
+        } @else if (e.requisitos) {
+          <p class="whitespace-pre-line text-sm text-slate-700">{{ e.requisitos }}</p>
+        } @else {
+          <p class="text-sm text-slate-400">Requisitos no cargados aún.</p>
+        }
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,44 @@
+# Dependencias
+node_modules/
+vendor/
+
+# Builds
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Entorno
+.env
+.env.local
+.env.*.local
+api/.env
+
+# Logs
+*.log
+*.pid
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Angular
+.angular/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Tests / cobertura
+coverage/
+.phpunit.result.cache
+.phpunit.cache/
+
+# Docker (volúmenes)
+.dbdata/
+
+# Lumen runtime (logs, caché, archivos subidos)
+api/storage/
+api/bootstrap/cache/

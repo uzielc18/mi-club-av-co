@@ -1,0 +1,71 @@
+<div class="flex min-h-screen">
+  <!-- Sidebar (claro) -->
+  <aside
+    class="fixed inset-y-0 left-0 z-40 flex w-[270px] flex-col border-r border-slate-200 bg-sidebar transition-transform lg:static lg:translate-x-0"
+    [class.-translate-x-full]="collapsed()"
+    [class.translate-x-0]="!collapsed()">
+    <!-- Logo -->
+    <div class="flex items-center justify-between px-6 py-6">
+      <a href="#" class="flex items-center gap-2 text-lg font-semibold text-slate-800">
+        Club <span class="text-brand-600">Rigel</span>
+      </a>
+      <div class="h-1 w-8 rounded-full bg-gradient-to-r from-[#c8102e] via-[#003da5] to-[#ffd100]"></div>
+    </div>
+
+    <!-- Navegación -->
+    <nav class="flex-1 space-y-1 overflow-y-auto px-4">
+      @for (item of menu(); track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive
+          #rla="routerLinkActive"
+          [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+          [class.bg-brand-600]="rla.isActive"
+          [class.text-white]="rla.isActive"
+          [class.text-slate-600]="!rla.isActive"
+          [class.hover:bg-slate-100]="!rla.isActive"
+          [class.hover:text-slate-800]="!rla.isActive"
+          class="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition">
+          <i class="bi {{ item.icon }} text-lg"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <!-- Usuario -->
+    <div class="border-t border-slate-200 p-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-white">
+          <i class="bi bi-person"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="truncate text-sm font-medium text-slate-800">{{ nombre() }}</p>
+          <p class="text-xs text-slate-500">{{ rol() }}</p>
+        </div>
+        <button type="button" class="ml-auto text-slate-500 transition hover:text-slate-800" (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <i class="bi bi-box-arrow-right text-lg"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:px-6">
+      <button type="button" class="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden" (click)="toggleSidebar()" aria-label="Alternar menú">
+        <i class="bi bi-list text-xl"></i>
+      </button>
+      <span class="text-sm text-slate-500">Club de Conquistadores y Aventureros</span>
+      <div class="flex items-center gap-3">
+        <span class="hidden text-sm text-slate-600 sm:inline">{{ nombre() }}</span>
+        <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">{{ rol() }}</span>
+      </div>
+    </header>
+
+    <!-- Contenido -->
+    <main class="flex-1 p-4 md:p-6">
+      <router-outlet />
+    </main>
+  </div>
+</div>

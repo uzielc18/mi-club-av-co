@@ -1,0 +1,70 @@
+# Entorno de desarrollo local para Club Rigel.
+# - api:     backend Lumen 10 (nginx + PHP-FPM), código montado desde ./api
+# - postgres: base de datos
+# - redis:    caché/sesión (NUNCA como cola)
+# Uso: docker compose up -d
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.dev
+    container_name: rigel-api
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      # Bind mount: el código vive en tu máquina; los cambios se ven al instante.
+      - ./api:/var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      # Dentro de la red de Docker, los servicios se resuelven por nombre.
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: rigel
+      DB_USERNAME: rigel
+      DB_PASSWORD: rigel
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: rigel-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rigel
+      POSTGRES_USER: rigel
+      POSTGRES_PASSWORD: rigel
+    ports:
+      - "5432:5432"
+    volumes:
+      - rigel_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rigel -d rigel"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: rigel-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - rigel_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  rigel_pgdata:
+  rigel_redisdata:

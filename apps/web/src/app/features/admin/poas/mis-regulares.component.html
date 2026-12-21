@@ -1,0 +1,105 @@
+<div class="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white">
+  <div class="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <h2 class="text-lg font-semibold text-slate-800">Mis actividades regulares</h2>
+    <div class="flex flex-col gap-2 sm:flex-row">
+      <select [value]="selectedClaseId()" (change)="onClaseChange($event)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none">
+        <option value="">Seleccionar clase…</option>
+        @for (c of clases(); track c.id) {
+          <option [value]="c.id">{{ c.nombre }}</option>
+        }
+      </select>
+      <select [value]="selectedPoaId()" (change)="onPoaChange($event)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none">
+        <option value="">Seleccionar POA…</option>
+        @for (p of poas(); track p.id) {
+          <option [value]="p.id">{{ p.anio }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="p-4 md:p-6">
+    @if (error()) {
+      <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{{ error() }}</div>
+    }
+
+    @if (loading()) {
+      <p class="text-sm text-slate-500">Cargando…</p>
+    } @else if (poas().length === 0) {
+      <div class="rounded-lg bg-slate-50 px-4 py-8 text-center">
+        <p class="text-sm font-medium text-slate-600">No hay un POA creado todavía.</p>
+        <p class="mt-1 text-sm text-slate-400">La directiva debe crear el POA del año y sus actividades regulares antes de que puedas llenar tus regulares.</p>
+      </div>
+    } @else {
+      <div class="space-y-3">
+        @for (a of regularActivities(); track a.id) {
+          <div class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-slate-800">{{ a.fechaInicio }} — {{ a.nombre }}</p>
+              @if (asignacionDe(a); as d) {
+                @if (d.sesionIndex === 1) {
+                  <p class="mt-1 text-xs text-emerald-600"><i class="bi bi-check-circle me-1"></i>{{ d.detalle.especialidad }} · {{ d.totalSesiones }} sesiones · {{ responsablesTexto(d.detalle) }}</p>
+                } @else {
+                  <p class="mt-1 text-xs text-emerald-600"><i class="bi bi-arrow-repeat me-1"></i>Sesión {{ d.sesionIndex }} de {{ d.totalSesiones }} · {{ d.detalle.especialidad }}</p>
+                }
+              } @else {
+                <p class="mt-1 text-xs text-amber-600"><i class="bi bi-exclamation-circle me-1"></i>Pendiente</p>
+              }
+            </div>
+            <div class="flex shrink-0 gap-1">
+              @if (!asignacionDe(a) || asignacionDe(a)!.sesionIndex === 1) {
+                <button class="rounded-lg p-2 text-brand-600 hover:bg-brand-50" (click)="openEdit(a)" title="Llenar especialidad" aria-label="Llenar especialidad"><i class="bi bi-pencil-square"></i></button>
+              }
+              @if (asignacionDe(a)?.sesionIndex === 1) {
+                <button class="rounded-lg p-2 text-red-600 hover:bg-red-50" (click)="remove(a)" title="Quitar" aria-label="Quitar"><i class="bi bi-trash"></i></button>
+              }
+            </div>
+          </div>
+        } @empty {
+          <p class="text-sm text-slate-400">No hay actividades regulares en este POA.</p>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="closeModal()">
+    <div class="w-full max-w-md rounded-2xl bg-white shadow-lg" (click)="$event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-200 p-4">
+        <h3 class="text-base font-semibold text-slate-800">Especialidad</h3>
+        <button type="button" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" (click)="closeModal()" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4 p-4">
+        <div>
+          <label for="especialidadId" class="mb-1.5 block text-sm font-medium text-slate-700">Especialidad</label>
+          <select id="especialidadId" formControlName="especialidadId" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none">
+            <option value="">Seleccionar especialidad…</option>
+            @for (area of areas; track area.value) {
+              <optgroup [label]="area.label">
+                @for (e of especialidadesDe(area.value); track e.id) {
+                  <option [value]="e.id">{{ e.codigo }} · {{ e.nombre }}</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="responsableClave" class="mb-1.5 block text-sm font-medium text-slate-700">Responsable</label>
+          <select id="responsableClave" formControlName="responsableClave" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none">
+            <option value="instructor">Instructor</option>
+            <option value="consejeros">Consejeros de la clase</option>
+          </select>
+        </div>
+        <div>
+          <label for="numSesiones" class="mb-1.5 block text-sm font-medium text-slate-700">Nº de sesiones (domingos)</label>
+          <input id="numSesiones" type="number" min="1" formControlName="numSesiones" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+          <p class="mt-1 text-xs text-slate-400">Se marcarán automáticamente {{ form.value.numSesiones }} domingo(s) consecutivos.</p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" (click)="closeModal()" class="inline-flex items-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancelar</button>
+          <button type="submit" [disabled]="saving()" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

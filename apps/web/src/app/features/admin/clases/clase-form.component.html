@@ -1,0 +1,62 @@
+<div class="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white">
+  <div class="border-b border-slate-200 p-4">
+    <h2 class="text-lg font-semibold text-slate-800">{{ isEdit() ? 'Editar clase' : 'Nueva clase' }}</h2>
+  </div>
+  <div class="p-4 md:p-6">
+    @if (error()) {
+      <div class="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="space-y-5">
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label for="clubId" class="mb-1.5 block text-sm font-medium text-slate-700">Club</label>
+          <select id="clubId" formControlName="clubId" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none">
+            @for (club of clubs(); track club.id) {
+              <option [value]="club.id">{{ club.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="nombre" class="mb-1.5 block text-sm font-medium text-slate-700">Nombre</label>
+          <input id="nombre" type="text" formControlName="nombre" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label for="edadMin" class="mb-1.5 block text-sm font-medium text-slate-700">Edad mínima</label>
+          <input id="edadMin" type="number" formControlName="edadMin" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+        </div>
+        <div>
+          <label for="edadMax" class="mb-1.5 block text-sm font-medium text-slate-700">Edad máxima</label>
+          <input id="edadMax" type="number" formControlName="edadMax" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+        </div>
+      </div>
+
+      <div>
+        <label for="instructorId" class="mb-1.5 block text-sm font-medium text-slate-700">Instructor</label>
+        <select id="instructorId" formControlName="instructorId" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none">
+          <option value="">— Sin instructor —</option>
+          @for (u of instructores(); track u.id) {
+            <option [value]="u.id">{{ u.nombre }} {{ u.apellido }}</option>
+          }
+        </select>
+      </div>
+
+      <label class="flex items-center gap-2 text-sm text-slate-700">
+        <input type="checkbox" formControlName="activo" class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600" />
+        Activo
+      </label>
+
+      <div class="flex gap-3 pt-2">
+        <button type="submit" [disabled]="saving()" class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60">
+          @if (saving()) { Guardando… } @else { Guardar }
+        </button>
+        <button type="button" [routerLink]="['/admin/clases']" class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

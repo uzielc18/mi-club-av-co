@@ -1,0 +1,13 @@
+{
+  "name": "@rigel/config-eslint",
+  "version": "0.1.0",
+  "private": true,
+  "main": "base.js",
+  "exports": {
+    "./base": "./base.js",
+    "./angular": "./angular.js"
+  },
+  "peerDependencies": {
+    "eslint": "^9.17.0"
+  }
+}

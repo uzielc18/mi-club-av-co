@@ -1,0 +1,19 @@
+# Imagen de DESARROLLO del backend (Lumen 10 + nginx + PHP-FPM).
+# El código se monta desde el host (bind mount), NO se copia: los cambios
+# se reflejan al instante. La imagen de producción está en Dockerfile (Apache).
+
+FROM php:8.3-fpm-alpine
+
+# nginx (servidor web) + supervisor (orquestar nginx + php-fpm) + extensión PostgreSQL.
+RUN apk add --no-cache nginx supervisor $PHPIZE_DEPS libpq-dev \
+    && docker-php-ext-install pdo_pgsql pgsql
+
+WORKDIR /var/www/html
+
+# Configuración de nginx (front controller de Lumen) y de supervisor.
+COPY docker/nginx.conf /etc/nginx/http.d/default.conf
+COPY docker/supervisord.conf /etc/supervisord.conf
+
+EXPOSE 80
+
+CMD ["supervisord", "-c", "/etc/supervisord.conf"]

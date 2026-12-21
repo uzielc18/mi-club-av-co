@@ -1,0 +1,42 @@
+{
+  "name": "@rigel/web",
+  "version": "0.1.0",
+  "scripts": {
+    "ng": "ng",
+    "dev": "ng serve",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "typecheck": "ng build --configuration development",
+    "lint": "eslint src"
+  },
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@rigel/api-client": "workspace:*",
+    "@rigel/design-tokens": "workspace:*",
+    "@rigel/shared-types": "workspace:*",
+    "bootstrap-icons": "^1.13.2",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@rigel/config-eslint": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.5",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}

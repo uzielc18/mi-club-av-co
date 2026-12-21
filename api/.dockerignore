@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+.env.*
+vendor/
+storage/
+tests/
+phpunit.xml
+Dockerfile
+.dockerignore

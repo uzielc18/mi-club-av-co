@@ -1,0 +1,319 @@
+openapi: 3.0.3
+info:
+  title: Club Rigel API
+  version: 1.0.0
+  description: |
+    API REST de gestión del Club de Conquistadores Rigel y Club de Aventureros Rigel.
+    Fase 1: autenticación, clubes, clases, unidades, integrantes y usuarios.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local
+tags:
+  - name: Auth
+  - name: Clubes
+  - name: Clases
+  - name: Unidades
+  - name: Integrantes
+  - name: Usuarios
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Usuario:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        apellido: { type: string }
+        email: { type: string, format: email }
+        rol: { type: string, enum: [ADMIN, INSTRUCTOR, CONSEJERO, PADRE] }
+        telefono: { type: string, nullable: true }
+        activo: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Club:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        tipo: { type: string, enum: [conquistadores, aventureros] }
+        slug: { type: string }
+        activo: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Clase:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        clubId: { type: string, format: uuid }
+        nombre: { type: string }
+        edadMin: { type: integer }
+        edadMax: { type: integer }
+        instructorId: { type: string, format: uuid, nullable: true }
+        instructor: { $ref: '#/components/schemas/Usuario', nullable: true }
+        activo: { type: boolean }
+
+    Unidad:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        claseId: { type: string, format: uuid }
+        nombre: { type: string }
+        tipo: { type: string, enum: [H, M, Mixta] }
+        consejeros:
+          type: array
+          items: { $ref: '#/components/schemas/Usuario' }
+        activo: { type: boolean }
+
+    Integrante:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        unidadId: { type: string, format: uuid }
+        nombre: { type: string }
+        apellido: { type: string }
+        fechaNacimiento: { type: string, format: date }
+        genero: { type: string, enum: [M, F] }
+        activo: { type: boolean }
+
+    AuthResponse:
+      type: object
+      properties:
+        user: { $ref: '#/components/schemas/Usuario' }
+        accessToken: { type: string }
+        refreshToken: { type: string }
+
+    Error:
+      type: object
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: Tokens JWT
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '422':
+          description: Credenciales inválidas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Registro (rol PADRE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, apellido, email, password]
+              properties:
+                nombre: { type: string }
+                apellido: { type: string }
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Renovar access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200':
+          description: Nuevo access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: { type: string }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Perfil del autenticado
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Usuario autenticado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Usuario' }
+
+  /clubes:
+    get:
+      tags: [Clubes]
+      summary: Listar clubes
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: tipo, in: query, schema: { type: string, enum: [conquistadores, aventureros] } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Lista paginada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Club' }
+                  meta:
+                    type: object
+                    properties:
+                      currentPage: { type: integer }
+                      lastPage: { type: integer }
+                      perPage: { type: integer }
+                      total: { type: integer }
+    post:
+      tags: [Clubes]
+      summary: Crear club (ADMIN)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, tipo]
+              properties:
+                nombre: { type: string }
+                tipo: { type: string, enum: [conquistadores, aventureros] }
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Club' }
+
+  /clases:
+    get:
+      tags: [Clases]
+      summary: Listar clases
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: clubId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Lista paginada de clases
+
+  /unidades:
+    post:
+      tags: [Unidades]
+      summary: Crear unidad (2 consejeros)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [claseId, nombre, tipo, consejeroIds]
+              properties:
+                claseId: { type: string, format: uuid }
+                nombre: { type: string }
+                tipo: { type: string, enum: [H, M, Mixta] }
+                consejeroIds:
+                  type: array
+                  minItems: 2
+                  maxItems: 2
+                  items: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Creada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Unidad' }
+        '422':
+          description: Regla de dominio (2 consejeros) violada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /integrantes:
+    post:
+      tags: [Integrantes]
+      summary: Crear integrante (máx. 12 por unidad)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [unidadId, nombre, apellido, fechaNacimiento, genero]
+              properties:
+                unidadId: { type: string, format: uuid }
+                nombre: { type: string }
+                apellido: { type: string }
+                fechaNacimiento: { type: string, format: date }
+                genero: { type: string, enum: [M, F] }
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Integrante' }
+        '422':
+          description: Unidad llena (máx. 12) o datos inválidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }

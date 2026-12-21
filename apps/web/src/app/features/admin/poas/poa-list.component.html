@@ -1,0 +1,46 @@
+<div class="rounded-2xl border border-slate-200 bg-white">
+  <div class="flex flex-col gap-3 border-b border-slate-200 p-4 md:flex-row md:items-center md:justify-between">
+    <h2 class="text-lg font-semibold text-slate-800">Plan Operativo Anual (POA)</h2>
+    <button (click)="create()" class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700">
+      <i class="bi bi-plus-lg"></i>Nuevo POA
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="mx-4 mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="p-4 text-sm text-slate-500">Cargando…</p>
+  } @else {
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50 text-slate-500">
+          <tr>
+            <th class="px-4 py-3 font-medium">Año</th>
+            <th class="px-4 py-3 font-medium">Estado</th>
+            <th class="px-4 py-3 font-medium">Actividades</th>
+            <th class="px-4 py-3 text-right font-medium">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (poa of poas(); track poa.id) {
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-800">{{ poa.anio }}</td>
+              <td class="px-4 py-3"><span class="rounded-full px-2.5 py-0.5 text-xs font-medium {{ estadoColor(poa.estado) }}">{{ estadoLabel(poa.estado) }}</span></td>
+              <td class="px-4 py-3">{{ poa.actividadesCount }}</td>
+              <td class="px-4 py-3">
+                <div class="flex justify-end gap-1">
+                  <button class="rounded-lg p-2 text-brand-600 transition hover:bg-brand-50" (click)="edit(poa.id)" title="Ver / editar" aria-label="Ver / editar"><i class="bi bi-pencil-square"></i></button>
+                  <button class="rounded-lg p-2 text-red-600 transition hover:bg-red-50" (click)="remove(poa)" title="Eliminar" aria-label="Eliminar"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">Sin POAs. Creá el primero con "Nuevo POA".</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

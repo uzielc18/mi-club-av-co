@@ -1,0 +1,25 @@
+{
+  "name": "rigel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Club Rigel — gestión integral de los clubes Conquistadores y Aventureros de la Iglesia Adventista del Inti (monorepo).",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @rigel/web dev",
+    "build:web": "pnpm --filter @rigel/web build",
+    "lint": "pnpm -r lint",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f"
+  },
+  "devDependencies": {
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  }
+}

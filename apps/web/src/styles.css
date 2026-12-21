@@ -1,0 +1,35 @@
+/* Tailwind CSS v4 + Bootstrap Icons */
+@import 'tailwindcss';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+@source "./**/*.{html,ts}";
+
+/* =========================================================
+   Tema Club Rigel — basado en "Tailwind Admin" (shadcn)
+   - Primario  #5D87FF (azul)
+   - Secundario #44B7F7 (celeste)
+   - Tema CLARO (sidebar claro)
+   - Fuente: DM Sans
+   ========================================================= */
+@theme {
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e9ff;
+  --color-brand-500: #7ba1ff;
+  --color-brand-600: #5d87ff;
+  --color-brand-700: #4568f0;
+
+  --color-sidebar: #ffffff;
+
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 17px;
+  }
+  body {
+    background-color: #f5f7fa;
+    color: #1e293b;
+    font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}

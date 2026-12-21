@@ -1,0 +1,60 @@
+<div class="rounded-2xl border border-slate-200 bg-white">
+  <div class="flex flex-col gap-3 border-b border-slate-200 p-4 md:flex-row md:items-center md:justify-between">
+    <h2 class="text-lg font-semibold text-slate-800">Usuarios</h2>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <input
+        type="search" placeholder="Buscar usuario…" [value]="q()" (input)="onSearch($event)"
+        class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 sm:w-56" />
+      <select [value]="rol()" (change)="onFilterRol($event)"
+        class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none sm:w-44">
+        <option value="">Todos los roles</option>
+        @for (r of roles; track r) {
+          <option [value]="r">{{ rolLabel(r) }}</option>
+        }
+      </select>
+      <button (click)="create()" class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700">
+        <i class="bi bi-plus-lg"></i>Nuevo
+      </button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="mx-4 mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="p-4 text-sm text-slate-500">Cargando…</p>
+  } @else {
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50 text-slate-500">
+          <tr>
+            <th class="px-4 py-3 font-medium">Nombre</th>
+            <th class="px-4 py-3 font-medium">Correo</th>
+            <th class="px-4 py-3 font-medium">Rol</th>
+            <th class="px-4 py-3 font-medium">Activo</th>
+            <th class="px-4 py-3 text-right font-medium">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (u of usuarios(); track u.id) {
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-800">{{ u.nombre }} {{ u.apellido }}</td>
+              <td class="px-4 py-3">{{ u.email }}</td>
+              <td class="px-4 py-3"><span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">{{ rolLabel(u.rol) }}</span></td>
+              <td class="px-4 py-3">{{ u.activo ? 'Sí' : 'No' }}</td>
+              <td class="px-4 py-3">
+                <div class="flex justify-end gap-1">
+                  <button class="rounded-lg p-2 text-brand-600 transition hover:bg-brand-50" (click)="edit(u.id)" title="Editar" aria-label="Editar"><i class="bi bi-pencil-square"></i></button>
+                  <button class="rounded-lg p-2 text-red-600 transition hover:bg-red-50" (click)="remove(u)" title="Eliminar" aria-label="Eliminar"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Sin resultados.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

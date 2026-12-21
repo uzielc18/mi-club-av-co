@@ -1,0 +1,44 @@
+<div class="flex min-h-screen items-center justify-center bg-slate-100 p-4">
+  <div class="w-full max-w-md">
+    <div class="mb-8 text-center">
+      <h1 class="text-2xl font-semibold text-slate-800">Club <span class="text-brand-600">Rigel</span></h1>
+      <div class="mx-auto mt-2 h-1 w-12 rounded-full bg-gradient-to-r from-[#c8102e] via-[#003da5] to-[#ffd100]"></div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <h2 class="text-xl font-semibold text-slate-800">Ingresá a tu cuenta</h2>
+      <p class="mt-1 text-sm text-slate-500">Conquistadores · Aventureros</p>
+
+      <form class="mt-6 space-y-5" [formGroup]="form" (ngSubmit)="submit()">
+        <div>
+          <label for="email" class="mb-1.5 block text-sm font-medium text-slate-700">Correo</label>
+          <input
+            id="email" type="email" formControlName="email" autocomplete="username" placeholder="correo@ejemplo.org"
+            class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-800 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+        </div>
+
+        <div>
+          <label for="password" class="mb-1.5 block text-sm font-medium text-slate-700">Contraseña</label>
+          <input
+            id="password" type="password" formControlName="password" autocomplete="current-password" placeholder="••••••••"
+            class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-800 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+        </div>
+
+        @if (error()) {
+          <div class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{{ error() }}</div>
+        }
+
+        <button
+          type="submit" [disabled]="loading()"
+          class="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-3 font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60">
+          @if (loading()) {
+            <span class="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+            Ingresando…
+          } @else {
+            Ingresar
+          }
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
