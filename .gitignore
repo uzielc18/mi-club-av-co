@@ -30,6 +30,7 @@ pnpm-debug.log*
 .vscode/
 *.iml
 .DS_Store
+.neo/
 
 # Tests / cobertura
 coverage/
