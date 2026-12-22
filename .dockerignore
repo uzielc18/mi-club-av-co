@@ -1,0 +1,15 @@
+# Ignorado al construir imágenes Docker (contexto del frontend = raíz del repo).
+.git
+.github
+node_modules
+**/node_modules
+apps/web/dist
+apps/web/.angular
+api/vendor
+api/storage
+.dbdata
+.neo
+*.log
+*.pid
+.env
+.env.*

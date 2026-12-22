@@ -1,0 +1,78 @@
+name: Deploy a Google Cloud Run
+
+on:
+  push:
+    branches: [main]
+
+env:
+  PROJECT_ID: mi-club-av-co
+  REGION: us-central1
+  REGISTRY: us-central1-docker.pkg.dev/mi-club-av-co/rigel
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Autenticar en Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Configurar gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Autenticar Docker con Artifact Registry
+        run: gcloud auth configure-docker "$REGION-docker.pkg.dev"
+
+      - name: Crear repo de Artifact Registry (si no existe)
+        run: |
+          gcloud artifacts repositories create rigel \
+            --repository-format=docker \
+            --location="$REGION" 2>/dev/null || true
+
+      # ------------------------------------------------------------------
+      # API (Lumen)
+      # ------------------------------------------------------------------
+      - name: Build de la API
+        run: docker build -t "$REGISTRY/rigel-api:latest" ./api
+
+      - name: Push de la API
+        run: docker push "$REGISTRY/rigel-api:latest"
+
+      - name: Subir secretos a Secret Manager
+        run: |
+          printf '%s' "${{ secrets.JWT_SECRET }}" | gcloud secrets versions add jwt-secret --data-file=-
+          printf '%s' "${{ secrets.DB_PASSWORD }}" | gcloud secrets versions add db-password --data-file=-
+
+      - name: Deploy de la API
+        run: |
+          gcloud run deploy rigel-api \
+            --image "$REGISTRY/rigel-api:latest" \
+            --region "$REGION" \
+            --allow-unauthenticated \
+            --set-env-vars "APP_ENV=production,APP_DEBUG=false,DB_CONNECTION=pgsql,DB_HOST=${{ secrets.DB_HOST }},DB_PORT=5432,DB_DATABASE=postgres,DB_USERNAME=postgres,DB_SSLMODE=require,CACHE_DRIVER=array,SESSION_DRIVER=array,CORS_ALLOWED_ORIGINS=*" \
+            --set-secrets "JWT_SECRET=jwt-secret:latest,DB_PASSWORD=db-password:latest"
+
+      # ------------------------------------------------------------------
+      # Web (Angular + nginx, proxy /api al backend)
+      # ------------------------------------------------------------------
+      - name: Build del frontend
+        run: docker build -f apps/web/Dockerfile -t "$REGISTRY/rigel-web:latest" .
+
+      - name: Push del frontend
+        run: docker push "$REGISTRY/rigel-web:latest"
+
+      - name: Deploy del frontend
+        run: |
+          API_URL=$(gcloud run services describe rigel-api --region "$REGION" --format='value(status.url)')
+          gcloud run deploy rigel-web \
+            --image "$REGISTRY/rigel-web:latest" \
+            --region "$REGION" \
+            --allow-unauthenticated \
+            --set-env-vars "API_URL=$API_URL"

@@ -1,4 +1,4 @@
-# API Club Rigel — Lumen 10 (imagen de producción para ECS Fargate).
+# API Club Rigel — Lumen 10 (imagen de producción para Cloud Run).
 # Apache + PHP-FPM en un solo contenedor (mod_php), con Composer multi-stage.
 
 FROM php:8.3-apache AS base
@@ -33,9 +33,13 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
+# Cloud Run inyecta PORT=8080; Apache por defecto escucha en 80.
+RUN sed -ri -e 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
+    && sed -ri -e 's/:80>/>/' /etc/apache2/sites-available/*.conf
+
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html/storage
 
-EXPOSE 80
+EXPOSE 8080
 
 CMD ["apache2-foreground"]
