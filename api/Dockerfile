@@ -37,7 +37,12 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 RUN sed -ri -e 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
     && sed -ri -e 's/:80>/>/' /etc/apache2/sites-available/*.conf
 
-RUN chown -R www-data:www-data /var/www/html \
+RUN mkdir -p /var/www/html/storage/app/public/especialidades \
+        /var/www/html/storage/framework/cache \
+        /var/www/html/storage/framework/sessions \
+        /var/www/html/storage/framework/views \
+        /var/www/html/storage/logs \
+    && chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html/storage
 
 EXPOSE 8080
