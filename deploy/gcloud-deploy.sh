@@ -19,21 +19,27 @@
 set -euo pipefail
 
 PROJECT="${GCLOUD_PROJECT:?Falta GCLOUD_PROJECT (ID del proyecto de GCP)}"
-REGION="${GCLOUD_REGION:-us-central1}"
+REGION="${GCLOUD_REGION:-southamerica-west1}"
+REGISTRY="$REGION-docker.pkg.dev/$PROJECT/rigel"
 
 gcloud config set project "$PROJECT"
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com
+gcloud auth configure-docker "$REGION-docker.pkg.dev"
+
+# Repo de Artifact Registry (idempotente)
+gcloud artifacts repositories create rigel \
+  --repository-format=docker --location="$REGION" 2>/dev/null || true
 
 # ---------------------------------------------------------------------------
 # API (Lumen)
 # ---------------------------------------------------------------------------
 echo "▶ Build de la imagen de la API…"
-docker build -t "gcr.io/$PROJECT/rigel-api" ./api
-docker push "gcr.io/$PROJECT/rigel-api"
+docker build -t "$REGISTRY/rigel-api" ./api
+docker push "$REGISTRY/rigel-api"
 
 echo "▶ Deploy de rigel-api…"
 gcloud run deploy rigel-api \
-  --image "gcr.io/$PROJECT/rigel-api" \
+  --image "$REGISTRY/rigel-api" \
   --region "$REGION" \
   --platform managed \
   --allow-unauthenticated \
@@ -48,12 +54,12 @@ echo "API desplegada en: $API_URL"
 # Web (Angular + nginx, proxy /api al backend)
 # ---------------------------------------------------------------------------
 echo "▶ Build de la imagen del frontend…"
-docker build -f apps/web/Dockerfile -t "gcr.io/$PROJECT/rigel-web" .
-docker push "gcr.io/$PROJECT/rigel-web"
+docker build -f apps/web/Dockerfile -t "$REGISTRY/rigel-web" .
+docker push "$REGISTRY/rigel-web"
 
 echo "▶ Deploy de rigel-web…"
 gcloud run deploy rigel-web \
-  --image "gcr.io/$PROJECT/rigel-web" \
+  --image "$REGISTRY/rigel-web" \
   --region "$REGION" \
   --platform managed \
   --allow-unauthenticated \

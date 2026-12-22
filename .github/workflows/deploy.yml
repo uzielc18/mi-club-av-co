@@ -6,8 +6,8 @@ on:
 
 env:
   PROJECT_ID: mi-club-av-co
-  REGION: us-central1
-  REGISTRY: us-central1-docker.pkg.dev/mi-club-av-co/rigel
+  REGION: southamerica-west1
+  REGISTRY: southamerica-west1-docker.pkg.dev/mi-club-av-co/rigel
 
 jobs:
   deploy:

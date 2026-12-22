@@ -88,18 +88,19 @@ O manualmente (equivalentes al script):
 
 ```bash
 # API
-docker build -t gcr.io/MI_PROYECTO/rigel-api ./api
-docker push gcr.io/MI_PROYECTO/rigel-api
-gcloud run deploy rigel-api --image gcr.io/MI_PROYECTO/rigel-api \
-  --region us-central1 --allow-unauthenticated \
+REGISTRY=southamerica-west1-docker.pkg.dev/MI_PROYECTO/rigel
+docker build -t $REGISTRY/rigel-api ./api
+docker push $REGISTRY/rigel-api
+gcloud run deploy rigel-api --image $REGISTRY/rigel-api \
+  --region southamerica-west1 --allow-unauthenticated \
   --set-env-vars "APP_ENV=production,APP_DEBUG=false,DB_CONNECTION=pgsql,DB_HOST=db.XXX.supabase.co,DB_PORT=5432,DB_DATABASE=postgres,DB_USERNAME=postgres,DB_SSLMODE=require,CACHE_DRIVER=array,SESSION_DRIVER=array,CORS_ALLOWED_ORIGINS=*" \
   --set-secrets "JWT_SECRET=jwt-secret:latest,DB_PASSWORD=db-password:latest"
 
 # Web (la API_URL sale del deploy anterior)
-docker build -f apps/web/Dockerfile -t gcr.io/MI_PROYECTO/rigel-web .
-docker push gcr.io/MI_PROYECTO/rigel-web
-gcloud run deploy rigel-web --image gcr.io/MI_PROYECTO/rigel-web \
-  --region us-central1 --allow-unauthenticated \
+docker build -f apps/web/Dockerfile -t $REGISTRY/rigel-web .
+docker push $REGISTRY/rigel-web
+gcloud run deploy rigel-web --image $REGISTRY/rigel-web \
+  --region southamerica-west1 --allow-unauthenticated \
   --set-env-vars "API_URL=https://rigel-api-XXXX.a.run.app"
 ```
 
