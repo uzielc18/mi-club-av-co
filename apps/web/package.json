@@ -24,6 +24,7 @@
     "@rigel/design-tokens": "workspace:*",
     "@rigel/shared-types": "workspace:*",
     "bootstrap-icons": "^1.13.2",
+    "imagetracerjs": "^1.2.6",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

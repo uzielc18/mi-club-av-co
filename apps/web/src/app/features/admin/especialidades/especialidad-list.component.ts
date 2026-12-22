@@ -3,6 +3,7 @@ import { ApiClient } from '@rigel/api-client';
 import type { Clase, Especialidad } from '@rigel/shared-types';
 import { ESPECIALIDAD_AREAS } from '@rigel/shared-types';
 import { AuthService } from '../../../core/auth/auth.service';
+import { convertirASvg } from './imagen-to-svg';
 
 @Component({
   selector: 'app-especialidad-list',
@@ -107,7 +108,9 @@ export class EspecialidadListComponent {
 
     this.error.set(null);
     try {
-      const res = await this.api.especialidades.uploadLogotipo(esp.id, file);
+      // Convierte JPG/PNG a SVG vectorizado antes de subir.
+      const svg = await convertirASvg(file);
+      const res = await this.api.especialidades.uploadLogotipo(esp.id, svg);
       this.especialidades.update((list) => list.map((e) => (e.id === esp.id ? res.data : e)));
       if (this.detalle()?.id === esp.id) {
         this.detalle.set(res.data);
