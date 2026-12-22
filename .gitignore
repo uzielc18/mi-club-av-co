@@ -10,9 +10,8 @@ out/
 
 # Entorno
 .env
-.env.local
-.env.*.local
-api/.env
+.env.*
+!.env.example
 
 # Credenciales de Google Cloud / cuentas de servicio (NUNCA subir)
 gcp-sa-key.json

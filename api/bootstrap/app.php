@@ -2,9 +2,18 @@
 
 require_once __DIR__.'/../vendor/autoload.php';
 
-(new Laravel\Lumen\Bootstrap\LoadEnvironmentVariables(
-    dirname(__DIR__)
-))->bootstrap();
+$envDir = dirname(__DIR__);
+
+// Entorno explícito (variable APP_ENV del shell) leído ANTES de cargar .env.
+// Permite separar config por entorno: .env (base) + .env.{APP_ENV} (sobreescribe).
+$appEnv = getenv('APP_ENV') ?: 'local';
+
+(new Laravel\Lumen\Bootstrap\LoadEnvironmentVariables($envDir))->bootstrap();
+
+$override = $envDir.'/.env.'.$appEnv;
+if (file_exists($override)) {
+    (new Laravel\Lumen\Bootstrap\LoadEnvironmentVariables($envDir, '.env.'.$appEnv))->bootstrap();
+}
 
 date_default_timezone_set(env('APP_TIMEZONE', 'UTC'));
 
